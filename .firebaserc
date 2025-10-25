@@ -1,0 +1,8 @@
+{
+  "projects": {
+    "default": "nisr-waitlist",
+    "nisr-waitlist": "nisr-waitlist"
+  },
+  "targets": {},
+  "etags": {}
+}

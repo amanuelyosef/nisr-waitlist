@@ -1,0 +1,24 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isValidEmail(email) {
+      return email is string
+        && email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$');
+    }
+
+    match /waitlist/{docId} {
+      // Allow create only when payload is exactly { email, createdAt }
+      // and the document does not already exist.
+      allow create: if
+        request.resource.data.keys().hasAll(['email','createdAt']) &&
+        request.resource.data.keys().size() == 2 &&
+        isValidEmail(request.resource.data.email) &&
+        request.resource.data.email.size() <= 254 &&
+        request.resource.data.createdAt is timestamp &&
+        !exists(/databases/$(database)/documents/waitlist/$(docId));
+
+      allow read: if true;
+      allow update, delete: if false;
+    }
+  }
+}
